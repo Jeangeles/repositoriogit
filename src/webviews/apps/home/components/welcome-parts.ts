@@ -13,6 +13,7 @@ declare global {
 		'gl-feature-narrow-card': GlFeatureNarrowCard;
 		'gl-scrollable-features': GlScrollableFeatures;
 		'gl-walkthrough': GlWalkthrough;
+		'gl-walkthrough-progress': GlWalkthroughProgress;
 		'gl-walkthrough-step': GlWalkthroughStep;
 	}
 
@@ -415,6 +416,66 @@ export class GlWalkthrough extends LitElement {
 
 	override render(): unknown {
 		return html`<slot @slotchange=${this.handleSlotChange}></slot>`;
+	}
+}
+
+@customElement('gl-walkthrough-progress')
+export class GlWalkthroughProgress extends LitElement {
+	static override styles = [
+		css`
+			:host {
+				display: block;
+			}
+
+			.progress {
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				gap: 0.5em;
+			}
+
+			.progress-bar {
+				width: 100%;
+				height: 4px;
+				background: var(--card-background);
+				border-radius: 2px;
+				overflow: hidden;
+			}
+
+			.progress-bar__fill {
+				height: 100%;
+				background: linear-gradient(to right, #7900c9, #196fff);
+				border-radius: 2px;
+				transition: width 0.3s ease;
+			}
+
+			p {
+				margin: 0;
+				color: var(--vscode-descriptionForeground);
+			}
+		`,
+	];
+
+	@property({ type: Number })
+	doneCount: number = 0;
+
+	@property({ type: Number })
+	allCount: number = 0;
+
+	private get progressPercent(): number {
+		if (this.allCount === 0) return 0;
+		return (this.doneCount / this.allCount) * 100;
+	}
+
+	override render(): unknown {
+		return html`
+			<div class="progress">
+				<div class="progress-bar">
+					<div class="progress-bar__fill" style="width: ${this.progressPercent}%"></div>
+				</div>
+				<p>${this.doneCount}/${this.allCount} steps complete</p>
+			</div>
+		`;
 	}
 }
 
